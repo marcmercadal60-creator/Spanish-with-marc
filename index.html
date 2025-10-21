@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Spanish with Marc</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Load Montserrat font -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Montserrat', Arial, sans-serif;
+    color: #000;
+    background-color: #f2f2f2; /* simple gray background */
+    line-height: 1.5;
+  }
+  a { color: #0070ba; text-decoration: none; }
+  .btn {
+    display: inline-block;
+    padding: 12px 25px;
+    margin: 10px 0;
+    background-color: #28a745; /* green */
+    color: #000; /* black text */
+    border-radius: 4px;
+    font-weight: bold;
+    transition: background-color 0.3s ease;
+  }
+  .btn:hover { background-color: #218838; }
+  header {
+    text-align: center;
+    padding: 100px 20px;
+    background: rgba(0,0,0,0.1);
+  }
+  header h1 { font-size: 48px; margin: 0 0 15px; }
+  header p { font-size: 20px; margin: 0 0 25px; }
+  section {
+    max-width: 900px;
+    margin: 60px auto;
+    padding: 0 20px;
+  }
+  #booking iframe {
+    width: 100%;
+    height: 700px;
+    border: none;
+    margin-top: 20px;
+  }
+  .language-switcher {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 1000;
+    display: flex;
+  }
+  .language-switcher img {
+    width: 30px;
+    height: 20px;
+    margin-left: 8px;
+    cursor: pointer;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+  }
+  footer {
+    text-align: center;
+    padding: 20px 0;
+    font-size: 14px;
+    border-top: 1px solid #ccc;
+    color: #000;
+  }
+  /* Registration modal */
+  #userModal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+  }
+  #userModal .modal-content {
+    background: #fff;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    text-align: center;
+    max-width: 400px;
+    width: 90%;
+    color: #000;
+  }
+  #userModal input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+  #userModal button {
+    background: #28a745;
+    color: #000;
+    border: none;
+    padding: 10px 20px;
+    margin-top: 10px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  /* Centered content for reviews and social sections */
+  #reviews, #social {
+    text-align: center;
+  }
+  /* Confetti container */
+  #confetti-container {
+    pointer-events: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    overflow: hidden;
+    z-index: 3000;
+  }
+  .confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    opacity: 0.9;
+    animation: fall 3s linear forwards;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-100vh) rotate(0deg); }
+    100% { transform: translateY(100vh) rotate(720deg); }
+  }
+</style>
+<script>
+  // Translation dictionary (English, Spanish, French)
+  const translations = {
+    en: {
+      title: 'Spanish with Marc',
+      subtitle: 'Reserve a lesson with me!',
+      bookHeading: 'Book a Lesson',
+      payButton: 'Pay with Wise',
+      reviewHeading: 'What Students Say',
+      reviewText: 'Rated 4.9/5 based on 108 reviews',
+      preplySnippet: 'Marc is an experienced and fun Spanish teacher with 4 years of experience.',
+      socialHeading: 'Connect with Me'
+    },
+    es: {
+      title: 'Español con Marc',
+      subtitle: '¡Reserva una clase conmigo!',
+      bookHeading: 'Reserva una clase',
+      payButton: 'Pagar con Wise',
+      reviewHeading: 'Lo que dicen los estudiantes',
+      reviewText: 'Valoración 4,9/5 basada en 108 reseñas',
+      preplySnippet: 'Marc es un profesor de español experimentado y divertido con 4 años de experiencia.',
+      socialHeading: 'Conéctate conmigo'
+    },
+    fr: {
+      title: 'Espagnol avec Marc',  // corrected
+      subtitle: 'Réservez un cours avec moi !',
+      bookHeading: 'Réserver un cours',
+      payButton: 'Payer avec Wise',
+      reviewHeading: 'Ce que disent les étudiants',
+      reviewText: 'Note de 4,9/5 basée sur 108 avis',
+      preplySnippet: 'Marc est un professeur d’espagnol expérimenté et amusant avec 4 ans d’expérience.',
+      socialHeading: 'Connectez‑vous avec moi'
+    }
+  };
+
+  function setLanguage(lang) {
+    const t = translations[lang];
+    document.getElementById('title').textContent = t.title;
+    document.getElementById('subtitle').textContent = t.subtitle;
+    document.getElementById('bookHeading').textContent = t.bookHeading;
+    document.getElementById('payButton').textContent = t.payButton;
+    document.getElementById('reviewHeading').textContent = t.reviewHeading;
+    document.getElementById('reviewText').textContent = t.reviewText;
+    document.getElementById('preplySnippet').textContent = t.preplySnippet;
+    document.getElementById('socialHeading').textContent = t.socialHeading;
+  }
+
+  // Confetti generator
+  function launchConfetti() {
+    const container = document.createElement('div');
+    container.id = 'confetti-container';
+    document.body.appendChild(container);
+    const colors = ['#ff0a54','#ff477e','#ff85a1','#fbb1bd','#f9bec7','#fceae8','#f7cdb1','#ffb703','#fb8500'];
+    for (let i = 0; i < 50; i++) {
+      const confetti = document.createElement('div');
+      confetti.className = 'confetti';
+      confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      confetti.style.left = Math.random() * 100 + '%';
+      confetti.style.animationDuration = 2 + Math.random() * 3 + 's';
+      confetti.style.opacity = Math.random() + 0.5;
+      container.appendChild(confetti);
+    }
+    setTimeout(() => {
+      container.remove();
+    }, 4000);
+  }
+
+  // Registration logic
+  function registerUser() {
+    const name = document.getElementById('userName').value.trim();
+    const email = document.getElementById('userEmail').value.trim();
+    if (name && email) {
+      localStorage.setItem('userName', name);
+      localStorage.setItem('userEmail', email);
+      document.getElementById('greeting').textContent = 'Welcome, ' + name + '!';
+      document.getElementById('userModal').style.display = 'none';
+      launchConfetti();
+    }
+  }
+
+  window.onload = function() {
+    const storedName = localStorage.getItem('userName');
+    if (!storedName) {
+      document.getElementById('userModal').style.display = 'flex';
+    } else {
+      document.getElementById('greeting').textContent = 'Welcome back, ' + storedName + '!';
+    }
+    setLanguage('en'); // default language
+  };
+</script>
+</head>
+<body>
+  <!-- Modal for user registration -->
+  <div id="userModal">
+    <div class="modal-content">
+      <h2>Welcome!</h2>
+      <p>Please enter your name and email:</p>
+      <input type="text" id="userName" placeholder="Your Name">
+      <input type="email" id="userEmail" placeholder="Your Email">
+      <button onclick="registerUser()">Continue</button>
+    </div>
+  </div>
+
+  <!-- Language selector with flags -->
+  <div class="language-switcher">
+    <img src="https://upload.wikimedia.org/wikipedia/en/a/ae/Flag_of_the_United_Kingdom.svg" alt="English" onclick="setLanguage('en')">
+    <img src="https://upload.wikimedia.org/wikipedia/en/9/9a/Flag_of_Spain.svg" alt="Español" onclick="setLanguage('es')">
+    <img src="https://upload.wikimedia.org/wikipedia/en/c/c3/Flag_of_France.svg" alt="Français" onclick="setLanguage('fr')">
+  </div>
+
+  <!-- Hero section -->
+  <header>
+    <p id="greeting"></p>
+    <h1 id="title">Spanish with Marc</h1>
+    <p id="subtitle">Reserve a lesson with me!</p>
+    <a href="#booking" class="btn">Book Now</a>
+  </header>
+
+  <!-- Booking section -->
+  <section id="booking">
+    <h2 id="bookHeading">Book a Lesson</h2>
+    <iframe src="https://calendly.com/marcspanish/spanish-lessons-marc?embed_domain=example.com&amp;embed_type=Inline" scrolling="no"></iframe>
+    <a id="payButton" href="https://wise.com/pay/me/marcm1421" target="_blank" class="btn">Pay with Wise</a>
+  </section>
+
+  <!-- Reviews -->
+  <section id="reviews">
+    <h2 id="reviewHeading">What Students Say</h2>
+    <p id="reviewText">Rated 4.9/5 based on 108 reviews</p>
+    <p id="preplySnippet">Marc is an experienced and fun Spanish teacher with 4 years of experience.</p>
+  </section>
+
+  <!-- Social links -->
+  <section id="social">
+    <h2 id="socialHeading">Connect with Me</h2>
+    <p>
+      <a href="https://www.instagram.com/marcmercadal_/" target="_blank">Instagram</a> |
+      <a href="https://www.youtube.com/@Marc_mercadal_L" target="_blank">YouTube</a>
+    </p>
+  </section>
+
+  <footer>
+    © 2025 Marc Mercadal – All rights reserved.
+  </footer>
+</body>
+</html>
+
